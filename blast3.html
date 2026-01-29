@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扫码比对系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eaeef2;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            color: #2c80ff;
+            font-size: 32px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .language-selector {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .lang-btn {
+            padding: 8px 16px;
+            background: #f0f4f8;
+            border: 1px solid #d0d7e2;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .lang-btn.active {
+            background: #2c80ff;
+            color: white;
+            border-color: #2c80ff;
+        }
+        
+        .lang-btn:hover {
+            background: #e1e8f0;
+        }
+        
+        .lang-btn.active:hover {
+            background: #1a6de8;
+        }
+        
+        .user-section {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-left: 4px solid #2c80ff;
+        }
+        
+        .user-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .user-input label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        .user-input input, .user-input select {
+            padding: 10px 12px;
+            border: 1px solid #d0d7e2;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border 0.3s;
+        }
+        
+        .user-input input:focus, .user-input select:focus {
+            border-color: #2c80ff;
+            outline: none;
+        }
+        
+        .order-section {
+            background-color: #f0f9ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-left: 4px solid #0ea5e9;
+        }
+        
+        .compare-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .compare-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eaeef2;
+            transition: all 0.3s;
+        }
+        
+        .compare-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #eaeef2;
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .card-icon {
+            color: #2c80ff;
+        }
+        
+        .card-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .card-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .card-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-group input, .input-group textarea {
+            padding: 12px 15px;
+            border: 1px solid #d0d7e2;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #2c80ff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44, 128, 255, 0.1);
+        }
+        
+        .input-group input.disabled-input {
+            background-color: #f8fafc;
+            cursor: not-allowed;
+        }
+        
+        .input-hint {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 5px;
+        }
+        
+        .result-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            margin-top: 15px;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+        }
+        
+        .result-pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .result-fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .result-waiting {
+            background-color: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #d6d8db;
+        }
+        
+        .validation-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .validation-option {
+            padding: 8px 15px;
+            background: #f0f4f8;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #d0d7e2;
+        }
+        
+        .validation-option:hover {
+            background: #e1e8f0;
+        }
+        
+        .validation-option.active {
+            background: #2c80ff;
+            color: white;
+            border-color: #2c80ff;
+        }
+        
+        .qr-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            align-items: center;
+        }
+        
+        .qr-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .qr-option select {
+            padding: 8px 12px;
+            border: 1px solid #d0d7e2;
+            border-radius: 6px;
+        }
+        
+        .history-section {
+            margin-top: 30px;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .history-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .history-filter-section {
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        .filter-group input, .filter-group select {
+            padding: 10px 12px;
+            border: 1px solid #d0d7e2;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: white;
+        }
+        
+        .filter-group input:focus, .filter-group select:focus {
+            border-color: #2c80ff;
+            outline: none;
+        }
+        
+        .filter-actions {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        
+        .filter-actions button {
+            height: 42px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #2c80ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: #1a6de8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-clear {
+            background: #dc3545;
+        }
+        
+        .btn-clear:hover {
+            background: #c82333;
+        }
+        
+        .history-table-container {
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eaeef2;
+        }
+        
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: #4a5568;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        
+        .status-pass {
+            color: #28a745;
+            font-weight: 700;
+        }
+        
+        .status-fail {
+            color: #dc3545;
+            font-weight: 700;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #718096;
+            font-size: 14px;
+            padding-top: 20px;
+            border-top: 1px solid #eaeef2;
+        }
+        
+        .system-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2c80ff;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .pulse {
+            width: 12px;
+            height: 12px;
+            background: #4cd964;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            background: #28a745;
+        }
+        
+        .toast-error {
+            background: #dc3545;
+        }
+        
+        .toast-info {
+            background: #17a2b8;
+        }
+        
+        .auto-save-indicator {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .auto-save-indicator.show {
+            opacity: 1;
+        }
+        
+        .current-scan {
+            box-shadow: 0 0 0 3px rgba(44, 128, 255, 0.3);
+            border-color: #2c80ff;
+        }
+        
+        .scan-complete {
+            background-color: #f8fff8;
+        }
+        
+        .no-records {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+            font-style: italic;
+        }
+        
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .filter-tag {
+            background-color: #e2e8f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-tag .remove-tag {
+            cursor: pointer;
+            color: #718096;
+            font-size: 16px;
+            line-height: 1;
+        }
+        
+        .filter-tag .remove-tag:hover {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-qrcode logo-icon"></i>
+                <h1 id="system-title">扫码比对系统</h1>
+            </div>
+            <div class="language-selector">
+                <button class="lang-btn active" id="lang-zh">中文</button>
+                <button class="lang-btn" id="lang-vi">Tiếng Việt</button>
+            </div>
+        </div>
+        
+        <div class="user-section">
+            <div class="user-input">
+                <label for="operator-name" id="operator-label">操作人员姓名</label>
+                <input type="text" id="operator-name" placeholder="请输入姓名">
+            </div>
+            <div class="user-input">
+                <label for="operator-position" id="position-label">职位</label>
+                <select id="operator-position">
+                    <option value="">请选择职位</option>
+                    <option value="IPQC">IPQC</option>
+                    <option value="OQC">OQC</option>
+                    <option value="品质组长">品质组长</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="order-section">
+            <div class="user-input" style="flex: 2;">
+                <label for="order-number" id="order-label">订单号</label>
+                <input type="text" id="order-number" placeholder="请输入订单号">
+            </div>
+            <div class="user-input">
+                <label>&nbsp;</label>
+                <button class="btn" id="refresh-history">
+                    <i class="fas fa-sync-alt"></i>
+                    <span id="refresh-text">刷新记录</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="compare-section">
+            <!-- 卡通箱一维码信息比对 -->
+            <div class="compare-card" id="card-carton-1d">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-barcode card-icon"></i>
+                        <span id="carton-1d-title">卡通箱一维码信息比对</span>
+                    </div>
+                    <div class="card-options">
+                        <div class="validation-options" id="carton-1d-options">
+                            <div class="validation-option active" data-validation="7+2">前7位+最后2位</div>
+                            <div class="validation-option" data-validation="8+2">前8位+最后2位</div>
+                            <div class="validation-option" data-validation="9+2">前9位+最后2位</div>
+                            <div class="validation-option" data-validation="10+2">前10位+最后2位</div>
+                            <div class="validation-option" data-validation="11+2">前11位+最后2位</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="input-group">
+                        <label for="carton-1d-template">
+                            <i class="fas fa-edit"></i>
+                            <span id="carton-1d-template-label">模板输入 (禁止复制、粘贴、扫描)</span>
+                        </label>
+                        <input type="text" id="carton-1d-template" class="template-input" placeholder="请输入一维码模板">
+                        <div class="input-hint" id="carton-1d-hint">选择校验规则进行特殊校验</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="carton-1d-scan">
+                            <i class="fas fa-camera"></i>
+                            <span id="carton-1d-scan-label">扫描输入 (仅限扫描枪)</span>
+                        </label>
+                        <input type="text" id="carton-1d-scan" class="scan-input scan-field" placeholder="请使用扫描枪扫描" autocomplete="off">
+                        <div class="result-indicator result-waiting" id="carton-1d-result">等待扫描</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 卡通箱二维码信息比对 -->
+            <div class="compare-card" id="card-carton-qr">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-qrcode card-icon"></i>
+                        <span id="carton-qr-title">卡通箱二维码信息比对</span>
+                    </div>
+                    <div class="card-options">
+                        <div class="qr-options">
+                            <div class="qr-option">
+                                <span id="carton-qr-compare-label">比对位置:</span>
+                                <select id="carton-qr-position">
+                                    <option value="start">前8个字符</option>
+                                    <option value="end">后6个字符</option>
+                                    <option value="custom">自定义</option>
+                                </select>
+                            </div>
+                            <div class="qr-option" id="carton-custom-option" style="display:none;">
+                                <span id="carton-qr-count-label">字符数:</span>
+                                <input type="number" id="carton-qr-count" min="1" max="50" value="8" style="width: 70px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="input-group">
+                        <label for="carton-qr-template">
+                            <i class="fas fa-edit"></i>
+                            <span id="carton-qr-template-label">模板输入 (禁止复制、粘贴、扫描)</span>
+                        </label>
+                        <input type="text" id="carton-qr-template" class="template-input" placeholder="请输入二维码模板">
+                    </div>
+                    <div class="input-group">
+                        <label for="carton-qr-scan">
+                            <i class="fas fa-camera"></i>
+                            <span id="carton-qr-scan-label">扫描输入 (仅限扫描枪)</span>
+                        </label>
+                        <input type="text" id="carton-qr-scan" class="scan-input scan-field" placeholder="请使用扫描枪扫描" autocomplete="off">
+                        <div class="result-indicator result-waiting" id="carton-qr-result">等待扫描</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 彩盒一维码信息比对 -->
+            <div class="compare-card" id="card-colorbox-1d">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-barcode card-icon"></i>
+                        <span id="colorbox-1d-title">彩盒一维码信息比对</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="input-group">
+                        <label for="colorbox-1d-template">
+                            <i class="fas fa-edit"></i>
+                            <span id="colorbox-1d-template-label">模板输入 (禁止复制、粘贴、扫描)</span>
+                        </label>
+                        <input type="text" id="colorbox-1d-template" class="template-input" placeholder="请输入一维码模板">
+                    </div>
+                    <div class="input-group">
+                        <label for="colorbox-1d-scan">
+                            <i class="fas fa-camera"></i>
+                            <span id="colorbox-1d-scan-label">扫描输入 (仅限扫描枪)</span>
+                        </label>
+                        <input type="text" id="colorbox-1d-scan" class="scan-input scan-field" placeholder="请使用扫描枪扫描" autocomplete="off">
+                        <div class="result-indicator result-waiting" id="colorbox-1d-result">等待扫描</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 彩盒二维码信息比对 -->
+            <div class="compare-card" id="card-colorbox-qr">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-qrcode card-icon"></i>
+                        <span id="colorbox-qr-title">彩盒二维码信息比对</span>
+                    </div>
+                    <div class="card-options">
+                        <div class="qr-options">
+                            <div class="qr-option">
+                                <span id="colorbox-qr-compare-label">比对位置:</span>
+                                <select id="colorbox-qr-position">
+                                    <option value="end">后6个字符</option>
+                                    <option value="start">前8个字符</option>
+                                    <option value="custom">自定义</option>
+                                </select>
+                            </div>
+                            <div class="qr-option" id="colorbox-custom-option" style="display:none;">
+                                <span id="colorbox-qr-count-label">字符数:</span>
+                                <input type="number" id="colorbox-qr-count" min="1" max="50" value="6" style="width: 70px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="input-group">
+                        <label for="colorbox-qr-template">
+                            <i class="fas fa-edit"></i>
+                            <span id="colorbox-qr-template-label">模板输入 (禁止复制、粘贴、扫描)</span>
+                        </label>
+                        <input type="text" id="colorbox-qr-template" class="template-input" placeholder="请输入二维码模板">
+                    </div>
+                    <div class="input-group">
+                        <label for="colorbox-qr-scan">
+                            <i class="fas fa-camera"></i>
+                            <span id="colorbox-qr-scan-label">扫描输入 (仅限扫描枪)</span>
+                        </label>
+                        <input type="text" id="colorbox-qr-scan" class="scan-input scan-field" placeholder="请使用扫描枪扫描" autocomplete="off">
+                        <div class="result-indicator result-waiting" id="colorbox-qr-result">等待扫描</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 机身二维码信息比对 -->
+            <div class="compare-card" id="card-body-qr">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-qrcode card-icon"></i>
+                        <span id="body-qr-title">机身二维码信息比对</span>
+                    </div>
+                    <div class="card-options">
+                        <div class="qr-options">
+                            <div class="qr-option">
+                                <span id="body-qr-compare-label">比对位置:</span>
+                                <select id="body-qr-position">
+                                    <option value="end">后6个字符</option>
+                                    <option value="start">前8个字符</option>
+                                    <option value="custom">自定义</option>
+                                </select>
+                            </div>
+                            <div class="qr-option" id="body-custom-option" style="display:none;">
+                                <span id="body-qr-count-label">字符数:</span>
+                                <input type="number" id="body-qr-count" min="1" max="50" value="6" style="width: 70px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="input-group">
+                        <label for="body-qr-template">
+                            <i class="fas fa-edit"></i>
+                            <span id="body-qr-template-label">模板输入 (禁止复制、粘贴、扫描)</span>
+                        </label>
+                        <input type="text" id="body-qr-template" class="template-input" placeholder="请输入二维码模板">
+                    </div>
+                    <div class="input-group">
+                        <label for="body-qr-scan">
+                            <i class="fas fa-camera"></i>
+                            <span id="body-qr-scan-label">扫描输入 (仅限扫描枪)</span>
+                        </label>
+                        <input type="text" id="body-qr-scan" class="scan-input scan-field" placeholder="请使用扫描枪扫描" autocomplete="off">
+                        <div class="result-indicator result-waiting" id="body-qr-result">等待扫描</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="history-section">
+            <div class="history-header">
+                <h2 id="history-title">操作记录</h2>
+                <div class="history-controls">
+                    <button class="btn btn-secondary" id="export-history">
+                        <i class="fas fa-file-export"></i>
+                        <span id="export-text">导出记录</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="history-filter-section">
+                <div class="filter-group">
+                    <label for="filter-order" id="filter-order-label">订单号</label>
+                    <input type="text" id="filter-order" placeholder="输入订单号">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-operator" id="filter-operator-label">操作人员</label>
+                    <select id="filter-operator">
+                        <option value="">全部人员</option>
+                        <!-- 动态添加操作人员选项 -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-start-date" id="filter-start-date-label">开始日期</label>
+                    <input type="date" id="filter-start-date">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-end-date" id="filter-end-date-label">结束日期</label>
+                    <input type="date" id="filter-end-date">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filter-result" id="filter-result-label">比对结果</label>
+                    <select id="filter-result">
+                        <option value="">全部结果</option>
+                        <option value="pass">PASS</option>
+                        <option value="fail">FAIL</option>
+                    </select>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn" id="apply-filter">
+                        <i class="fas fa-filter"></i>
+                        <span id="apply-filter-text">筛选</span>
+                    </button>
+                    <button class="btn btn-clear" id="clear-filter">
+                        <i class="fas fa-times"></i>
+                        <span id="clear-filter-text">清除筛选</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="filter-tags-container" class="filter-tags">
+                <!-- 筛选标签将在这里动态生成 -->
+            </div>
+            
+            <div class="history-table-container">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th id="th-time">时间</th>
+                            <th id="th-order">订单号</th>
+                            <th id="th-operator">操作人员</th>
+                            <th id="th-position">职位</th>
+                            <th id="th-type">比对类型</th>
+                            <th id="th-result">比对结果</th>
+                            <th id="th-details">详情</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- 记录将通过JS动态添加 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p id="footer-text">扫码比对系统 v4.0 - 增强查询功能版 © 2023</p>
+        </div>
+    </div>
+    
+    <div class="system-status">
+        <div class="pulse"></div>
+        <span id="status-text">系统运行正常</span>
+    </div>
+    
+    <div class="auto-save-indicator" id="auto-save-indicator">
+        <i class="fas fa-save"></i>
+        <span id="auto-save-text">记录已自动保存</span>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 语言配置
+        const translations = {
+            zh: {
+                systemTitle: "扫码比对系统",
+                operatorLabel: "操作人员姓名",
+                positionLabel: "职位",
+                orderLabel: "订单号",
+                refreshText: "刷新记录",
+                exportText: "导出记录",
+                carton1dTitle: "卡通箱一维码信息比对",
+                carton1dTemplateLabel: "模板输入 (禁止复制、粘贴、扫描)",
+                carton1dScanLabel: "扫描输入 (仅限扫描枪)",
+                carton1dHint: "选择校验规则进行特殊校验",
+                cartonQrTitle: "卡通箱二维码信息比对",
+                cartonQrTemplateLabel: "模板输入 (禁止复制、粘贴、扫描)",
+                cartonQrScanLabel: "扫描输入 (仅限扫描枪)",
+                cartonQrCompareLabel: "比对位置:",
+                cartonQrCountLabel: "字符数:",
+                colorbox1dTitle: "彩盒一维码信息比对",
+                colorbox1dTemplateLabel: "模板输入 (禁止复制、粘贴、扫描)",
+                colorbox1dScanLabel: "扫描输入 (仅限扫描枪)",
+                colorboxQrTitle: "彩盒二维码信息比对",
+                colorboxQrTemplateLabel: "模板输入 (禁止复制、粘贴、扫描)",
+                colorboxQrScanLabel: "扫描输入 (仅限扫描枪)",
+                colorboxQrCompareLabel: "比对位置:",
+                colorboxQrCountLabel: "字符数:",
+                bodyQrTitle: "机身二维码信息比对",
+                bodyQrTemplateLabel: "模板输入 (禁止复制、粘贴、扫描)",
+                bodyQrScanLabel: "扫描输入 (仅限扫描枪)",
+                bodyQrCompareLabel: "比对位置:",
+                bodyQrCountLabel: "字符数:",
+                historyTitle: "操作记录",
+                filterOrderLabel: "订单号",
+                filterOperatorLabel: "操作人员",
+                filterStartDateLabel: "开始日期",
+                filterEndDateLabel: "结束日期",
+                filterResultLabel: "比对结果",
+                applyFilterText: "筛选",
+                clearFilterText: "清除筛选",
+                thTime: "时间",
+                thOrder: "订单号",
+                thOperator: "操作人员",
+                thPosition: "职位",
+                thType: "比对类型",
+                thResult: "比对结果",
+                thDetails: "详情",
+                footerText: "扫码比对系统 v4.0 - 增强查询功能版 © 2023",
+                statusText: "系统运行正常",
+                autoSaveText: "记录已自动保存",
+                waitingScan: "等待扫描",
+                pass: "PASS",
+                fail: "FAIL",
+                chars: "位",
+                saveSuccess: "记录自动保存成功",
+                saveError: "请先填写操作人员信息和订单号",
+                noRecords: "暂无记录",
+                allOperators: "全部人员",
+                allResults: "全部结果",
+                passResult: "PASS",
+                failResult: "FAIL",
+                filterApplied: "筛选已应用",
+                filterCleared: "筛选已清除",
+                exportSuccess: "记录导出成功",
+                exportError: "没有记录可导出",
+                today: "今天",
+                last7days: "最近7天",
+                last30days: "最近30天"
+            },
+            vi: {
+                systemTitle: "Hệ thống so sánh mã quét",
+                operatorLabel: "Tên nhân viên",
+                positionLabel: "Chức vụ",
+                orderLabel: "Số đơn hàng",
+                refreshText: "Làm mới bản ghi",
+                exportText: "Xuất bản ghi",
+                carton1dTitle: "So sánh mã vạch thùng carton",
+                carton1dTemplateLabel: "Nhập mẫu (Cấm sao chép, dán, quét)",
+                carton1dScanLabel: "Nhập bằng máy quét (Chỉ dùng máy quét)",
+                carton1dHint: "Chọn quy tắc kiểm tra để xác thực đặc biệt",
+                cartonQrTitle: "So sánh mã QR thùng carton",
+                cartonQrTemplateLabel: "Nhập mẫu (Cấm sao chép, dán, quét)",
+                cartonQrScanLabel: "Nhập bằng máy quét (Chỉ dùng máy quét)",
+                cartonQrCompareLabel: "Vị trí so sánh:",
+                cartonQrCountLabel: "Số ký tự:",
+                colorbox1dTitle: "So sánh mã vạch hộp màu",
+                colorbox1dTemplateLabel: "Nhập mẫu (Cấm sao chép, dán, quét)",
+                colorbox1dScanLabel: "Nhập bằng máy quét (Chỉ dùng máy quét)",
+                colorboxQrTitle: "So sánh mã QR hộp màu",
+                colorboxQrTemplateLabel: "Nhập mẫu (Cấm sao chép, dán, quét)",
+                colorboxQrScanLabel: "Nhập bằng máy quét (Chỉ dùng máy quét)",
+                colorboxQrCompareLabel: "Vị trí so sánh:",
+                colorboxQrCountLabel: "Số ký tự:",
+                bodyQrTitle: "So sánh mã QR thân máy",
+                bodyQrTemplateLabel: "Nhập mẫu (Cấm sao chép, dán, quét)",
+                bodyQrScanLabel: "Nhập bằng máy quét (Chỉ dùng máy quét)",
+                bodyQrCompareLabel: "Vị trí so sánh:",
+                bodyQrCountLabel: "Số ký tự:",
+                historyTitle: "Lịch sử hoạt động",
+                filterOrderLabel: "Số đơn hàng",
+                filterOperatorLabel: "Nhân viên",
+                filterStartDateLabel: "Ngày bắt đầu",
+                filterEndDateLabel: "Ngày kết thúc",
+                filterResultLabel: "Kết quả",
+                applyFilterText: "Lọc",
+                clearFilterText: "Xóa bộ lọc",
+                thTime: "Thời gian",
+                thOrder: "Số đơn hàng",
+                thOperator: "Nhân viên",
+                thPosition: "Chức vụ",
+                thType: "Loại so sánh",
+                thResult: "Kết quả",
+                thDetails: "Chi tiết",
+                footerText: "Hệ thống so sánh mã quét v4.0 - Phiên bản nâng cao chức năng tìm kiếm © 2023",
+                statusText: "Hệ thống hoạt động bình thường",
+                autoSaveText: "Bản ghi đã được tự động lưu",
+                waitingScan: "Đang chờ quét",
+                pass: "PASS",
+                fail: "FAIL",
+                chars: "ký tự",
+                saveSuccess: "Tự động lưu bản ghi thành công",
+                saveError: "Vui lòng điền thông tin nhân viên và số đơn hàng trước",
+                noRecords: "Không có bản ghi",
+                allOperators: "Tất cả nhân viên",
+                allResults: "Tất cả kết quả",
+                passResult: "PASS",
+                failResult: "FAIL",
+                filterApplied: "Bộ lọc đã được áp dụng",
+                filterCleared: "Bộ lọc đã được xóa",
+                exportSuccess: "Xuất bản ghi thành công",
+                exportError: "Không có bản ghi để xuất",
+                today: "Hôm nay",
+                last7days: "7 ngày gần đây",
+                last30days: "30 ngày gần đây"
+            }
+        };
+
+        // 当前语言
+        let currentLang = 'zh';
+        // 当前筛选条件
+        let currentFilters = {
+            order: '',
+            operator: '',
+            startDate: '',
+            endDate: '',
+            result: ''
+        };
+        // 当前活动的扫描字段
+        let currentActiveScanField = null;
+        // 扫描字段顺序
+        const scanFieldOrder = [
+            'carton-1d-scan',
+            'carton-qr-scan',
+            'colorbox-1d-scan',
+            'colorbox-qr-scan',
+            'body-qr-scan'
+        ];
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initLanguage();
+            initInputControls();
+            initValidationOptions();
+            initQRPositionOptions();
+            initHistory();
+            loadHistory();
+            
+            // 添加模拟扫描功能（仅用于演示）
+            setupDemoScanning();
+            
+            // 设置自动保存提示
+            setupAutoSaveIndicator();
+            
+            // 初始化第一个扫描字段为活动状态
+            setActiveScanField('carton-1d-scan');
+            
+            // 添加键盘快捷键
+            setupKeyboardShortcuts();
+            
+            // 设置日期输入框默认值
+            setupDefaultDates();
+        });
+        
+        // 初始化语言
+        function initLanguage() {
+            const zhBtn = document.getElementById('lang-zh');
+            const viBtn = document.getElementById('lang-vi');
+            
+            zhBtn.addEventListener('click', () => switchLanguage('zh'));
+            viBtn.addEventListener('click', () => switchLanguage('vi'));
+        }
+        
+        // 切换语言
+        function switchLanguage(lang) {
+            currentLang = lang;
+            
+            // 更新按钮状态
+            document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
+            document.getElementById('lang-vi').classList.toggle('active', lang === 'vi');
+            
+            // 更新所有文本
+            const texts = translations[lang];
+            for (const key in texts) {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = texts[key];
+                }
+            }
+            
+            // 更新输入框placeholder
+            document.getElementById('operator-name').placeholder = lang === 'zh' ? '请输入姓名' : 'Vui lòng nhập tên';
+            document.getElementById('order-number').placeholder = lang === 'zh' ? '请输入订单号' : 'Vui lòng nhập số đơn hàng';
+            document.getElementById('carton-1d-template').placeholder = lang === 'zh' ? '请输入一维码模板' : 'Vui lòng nhập mẫu mã vạch';
+            document.getElementById('carton-1d-scan').placeholder = lang === 'zh' ? '请使用扫描枪扫描' : 'Vui lòng sử dụng máy quét';
+            document.getElementById('carton-qr-template').placeholder = lang === 'zh' ? '请输入二维码模板' : 'Vui lòng nhập mẫu mã QR';
+            document.getElementById('carton-qr-scan').placeholder = lang === 'zh' ? '请使用扫描枪扫描' : 'Vui lòng sử dụng máy quét';
+            document.getElementById('colorbox-1d-template').placeholder = lang === 'zh' ? '请输入一维码模板' : 'Vui lòng nhập mẫu mã vạch';
+            document.getElementById('colorbox-1d-scan').placeholder = lang === 'zh' ? '请使用扫描枪扫描' : 'Vui lòng sử dụng máy quét';
+            document.getElementById('colorbox-qr-template').placeholder = lang === 'zh' ? '请输入二维码模板' : 'Vui lòng nhập mẫu mã QR';
+            document.getElementById('colorbox-qr-scan').placeholder = lang === 'zh' ? '请使用扫描枪扫描' : 'Vui lòng sử dụng máy quét';
+            document.getElementById('body-qr-template').placeholder = lang === 'zh' ? '请输入二维码模板' : 'Vui lòng nhập mẫu mã QR';
+            document.getElementById('body-qr-scan').placeholder = lang === 'zh' ? '请使用扫描枪扫描' : 'Vui lòng sử dụng máy quét';
+            
+            // 更新职位选择框
+            const positionSelect = document.getElementById('operator-position');
+            positionSelect.options[0].text = lang === 'zh' ? '请选择职位' : 'Vui lòng chọn chức vụ';
+            
+            // 更新结果状态文本
+            updateResultTexts();
+            
+            // 更新校验选项文本
+            updateValidationOptionsText();
+            
+            // 更新操作人员筛选选项
+            updateOperatorFilterOptions();
+            
+            // 更新筛选标签
+            updateFilterTags();
+            
+            showToast(lang === 'zh' ? '语言已切换为中文' : 'Đã chuyển sang tiếng Việt', 'info');
+        }
+        
+        // 设置默认日期
+        function setupDefaultDates() {
+            // 设置结束日期为今天
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            document.getElementById('filter-end-date').value = todayStr;
+            
+            // 设置开始日期为30天前
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+            const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
+            document.getElementById('filter-start-date').value = thirtyDaysAgoStr;
+            
+            // 更新筛选条件
+            currentFilters.startDate = thirtyDaysAgoStr;
+            currentFilters.endDate = todayStr;
+        }
+        
+        // 更新校验选项文本
+        function updateValidationOptionsText() {
+            const options = document.querySelectorAll('.validation-option');
+            const optionTexts = {
+                '7+2': currentLang === 'zh' ? '前7位+最后2位' : '7 ký tự đầu + 2 ký tự cuối',
+                '8+2': currentLang === 'zh' ? '前8位+最后2位' : '8 ký tự đầu + 2 ký tự cuối',
+                '9+2': currentLang === 'zh' ? '前9位+最后2位' : '9 ký tự đầu + 2 ký tự cuối',
+                '10+2': currentLang === 'zh' ? '前10位+最后2位' : '10 ký tự đầu + 2 ký tự cuối',
+                '11+2': currentLang === 'zh' ? '前11位+最后2位' : '11 ký tự đầu + 2 ký tự cuối'
+            };
+            
+            options.forEach(option => {
+                const validationType = option.getAttribute('data-validation');
+                if (optionTexts[validationType]) {
+                    option.textContent = optionTexts[validationType];
+                }
+            });
+        }
+        
+        // 更新操作人员筛选选项
+        function updateOperatorFilterOptions() {
+            const history = JSON.parse(localStorage.getItem('scanComparisonHistory') || '[]');
+            const operatorSet = new Set();
+            
+            // 收集所有不重复的操作人员
+            history.forEach(record => {
+                if (record.operator) {
+                    operatorSet.add(record.operator);
+                }
+            });
+            
+            const operatorSelect = document.getElementById('filter-operator');
+            // 保存当前选中的值
+            const currentValue = operatorSelect.value;
+            
+            // 清空选项（除了第一个"全部人员"选项）
+            operatorSelect.innerHTML = `<option value="">${translations[currentLang].allOperators}</option>`;
+            
+            // 添加操作人员选项
+            Array.from(operatorSet).sort().forEach(operator => {
+                const option = document.createElement('option');
+                option.value = operator;
+                option.textContent = operator;
+                operatorSelect.appendChild(option);
+            });
+            
+            // 恢复之前选中的值
+            if (currentValue) {
+                operatorSelect.value = currentValue;
+            }
+        }
+        
+        // 更新所有结果文本
+        function updateResultTexts() {
+            const waitingText = translations[currentLang].waitingScan;
+            const resultElements = [
+                'carton-1d-result',
+                'carton-qr-result',
+                'colorbox-1d-result',
+                'colorbox-qr-result',
+                'body-qr-result'
+            ];
+            
+            resultElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element && element.classList.contains('result-waiting')) {
+                    element.textContent = waitingText;
+                }
+            });
+        }
+        
+        // 初始化输入控制
+        function initInputControls() {
+            // 模板输入框禁止粘贴
+            const templateInputs = document.querySelectorAll('.template-input');
+            templateInputs.forEach(input => {
+                input.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    showToast(translations[currentLang].fail, 'error');
+                });
+                
+                // 禁止拖放
+                input.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                });
+                
+                // 禁止右键菜单
+                input.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                });
+            });
+            
+            // 扫描输入框配置 - 修复扫描枪输入问题
+            const scanInputs = document.querySelectorAll('.scan-input');
+            scanInputs.forEach(input => {
+                // 允许焦点以便扫描枪输入
+                input.addEventListener('focus', function() {
+                    this.style.backgroundColor = '#fff';
+                    setActiveScanField(this.id);
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.style.backgroundColor = '#f8fafc';
+                });
+                
+                // 修复扫描枪输入问题 - 移除限制，允许快速输入
+                let scanTimer;
+                input.addEventListener('input', function(e) {
+                    // 清除之前的计时器
+                    clearTimeout(scanTimer);
+                    
+                    // 设置新的计时器，等待输入完成（扫描枪通常快速输入完成）
+                    scanTimer = setTimeout(() => {
+                        if (this.value.trim().length > 0) {
+                            // 输入完成后进行比对
+                            const comparisonResult = compareCode(this);
+                            
+                            // 自动保存记录
+                            if (comparisonResult) {
+                                autoSaveRecord(this.id, comparisonResult);
+                                
+                                // 扫描完成后跳转到下一个扫描字段
+                                jumpToNextScanField(this.id);
+                            }
+                        }
+                    }, 100); // 100ms延迟，等待扫描枪输入完成
+                });
+                
+                // 禁止粘贴
+                input.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    showToast(translations[currentLang].fail, 'error');
+                });
+            });
+        }
+        
+        // 初始化校验选项
+        function initValidationOptions() {
+            const options = document.querySelectorAll('.validation-option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除其他选项的active类
+                    options.forEach(opt => opt.classList.remove('active'));
+                    // 为当前选项添加active类
+                    this.classList.add('active');
+                    
+                    // 重新比对卡通箱一维码
+                    const scanInput = document.getElementById('carton-1d-scan');
+                    if (scanInput.value) {
+                        const comparisonResult = compareCode(scanInput);
+                        if (comparisonResult) {
+                            autoSaveRecord(scanInput.id, comparisonResult);
+                        }
+                    }
+                });
+            });
+        }
+        
+        // 设置活动扫描字段
+        function setActiveScanField(fieldId) {
+            // 移除所有字段的活动状态
+            document.querySelectorAll('.scan-field').forEach(field => {
+                field.classList.remove('current-scan');
+            });
+            
+            // 移除所有卡片的完成状态
+            document.querySelectorAll('.compare-card').forEach(card => {
+                card.classList.remove('scan-complete');
+            });
+            
+            // 设置当前字段为活动状态
+            const currentField = document.getElementById(fieldId);
+            if (currentField) {
+                currentField.classList.add('current-scan');
+                currentActiveScanField = fieldId;
+                
+                // 滚动到当前字段
+                currentField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                // 高亮显示当前卡片
+                const cardId = fieldId.replace('-scan', '');
+                const card = document.getElementById(`card-${cardId}`);
+                if (card) {
+                    card.classList.add('scan-complete');
+                }
+            }
+        }
+        
+        // 跳转到下一个扫描字段
+        function jumpToNextScanField(currentFieldId) {
+            const currentIndex = scanFieldOrder.indexOf(currentFieldId);
+            
+            if (currentIndex >= 0 && currentIndex < scanFieldOrder.length - 1) {
+                // 跳转到下一个字段
+                const nextFieldId = scanFieldOrder[currentIndex + 1];
+                const nextField = document.getElementById(nextFieldId);
+                
+                if (nextField) {
+                    // 短暂延迟后跳转
+                    setTimeout(() => {
+                        nextField.focus();
+                        setActiveScanField(nextFieldId);
+                    }, 500);
+                }
+            } else if (currentIndex === scanFieldOrder.length - 1) {
+                // 已经是最后一个字段，显示完成消息
+                showToast(currentLang === 'zh' ? '所有扫描已完成' : 'Tất cả quét đã hoàn thành', 'success');
+            }
+        }
+        
+        // 初始化二维码位置选项
+        function initQRPositionOptions() {
+            const qrSections = ['carton', 'colorbox', 'body'];
+            
+            qrSections.forEach(section => {
+                const select = document.getElementById(`${section}-qr-position`);
+                const customOption = document.getElementById(`${section}-custom-option`);
+                
+                select.addEventListener('change', function() {
+                    if (this.value === 'custom') {
+                        customOption.style.display = 'flex';
+                    } else {
+                        customOption.style.display = 'none';
+                    }
+                    
+                    // 重新比对二维码
+                    const scanInput = document.getElementById(`${section}-qr-scan`);
+                    if (scanInput.value) {
+                        const comparisonResult = compareCode(scanInput);
+                        if (comparisonResult) {
+                            autoSaveRecord(scanInput.id, comparisonResult);
+                        }
+                    }
+                });
+                
+                // 自定义字符数变化时重新比对
+                const countInput = document.getElementById(`${section}-qr-count`);
+                if (countInput) {
+                    countInput.addEventListener('change', function() {
+                        const scanInput = document.getElementById(`${section}-qr-scan`);
+                        if (scanInput.value) {
+                            const comparisonResult = compareCode(scanInput);
+                            if (comparisonResult) {
+                                autoSaveRecord(scanInput.id, comparisonResult);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        // 比对代码
+        function compareCode(inputElement) {
+            const id = inputElement.id;
+            const scanValue = inputElement.value.trim();
+            
+            if (!scanValue) return null;
+            
+            let templateValue, resultElement, isMatch = false, comparisonType = '';
+            
+            if (id.includes('carton-1d')) {
+                // 卡通箱一维码比对
+                templateValue = document.getElementById('carton-1d-template').value.trim();
+                resultElement = document.getElementById('carton-1d-result');
+                comparisonType = translations[currentLang].carton1dTitle;
+                
+                if (!templateValue) {
+                    resultElement.textContent = translations[currentLang].fail;
+                    resultElement.className = 'result-indicator result-fail';
+                    return null;
+                }
+                
+                // 获取选中的校验选项
+                const activeOption = document.querySelector('.validation-option.active');
+                const validationType = activeOption ? activeOption.getAttribute('data-validation') : '7+2';
+                
+                isMatch = validateCarton1D(templateValue, scanValue, validationType);
+                
+            } else if (id.includes('carton-qr')) {
+                // 卡通箱二维码比对
+                templateValue = document.getElementById('carton-qr-template').value.trim();
+                resultElement = document.getElementById('carton-qr-result');
+                comparisonType = translations[currentLang].cartonQrTitle;
+                
+                if (!templateValue) {
+                    resultElement.textContent = translations[currentLang].fail;
+                    resultElement.className = 'result-indicator result-fail';
+                    return null;
+                }
+                
+                const position = document.getElementById('carton-qr-position').value;
+                const count = position === 'custom' ? 
+                    parseInt(document.getElementById('carton-qr-count').value) : 
+                    (position === 'start' ? 8 : 6);
+                
+                isMatch = compareQR(templateValue, scanValue, position, count);
+                
+            } else if (id.includes('colorbox-1d')) {
+                // 彩盒一维码比对
+                templateValue = document.getElementById('colorbox-1d-template').value.trim();
+                resultElement = document.getElementById('colorbox-1d-result');
+                comparisonType = translations[currentLang].colorbox1dTitle;
+                
+                if (!templateValue) {
+                    resultElement.textContent = translations[currentLang].fail;
+                    resultElement.className = 'result-indicator result-fail';
+                    return null;
+                }
+                
+                isMatch = templateValue === scanValue;
+                
+            } else if (id.includes('colorbox-qr')) {
+                // 彩盒二维码比对
+                templateValue = document.getElementById('colorbox-qr-template').value.trim();
+                resultElement = document.getElementById('colorbox-qr-result');
+                comparisonType = translations[currentLang].colorboxQrTitle;
+                
+                if (!templateValue) {
+                    resultElement.textContent = translations[currentLang].fail;
+                    resultElement.className = 'result-indicator result-fail';
+                    return null;
+                }
+                
+                const position = document.getElementById('colorbox-qr-position').value;
+                const count = position === 'custom' ? 
+                    parseInt(document.getElementById('colorbox-qr-count').value) : 
+                    (position === 'start' ? 8 : 6);
+                
+                isMatch = compareQR(templateValue, scanValue, position, count);
+                
+            } else if (id.includes('body-qr')) {
+                // 机身二维码比对
+                templateValue = document.getElementById('body-qr-template').value.trim();
+                resultElement = document.getElementById('body-qr-result');
+                comparisonType = translations[currentLang].bodyQrTitle;
+                
+                if (!templateValue) {
+                    resultElement.textContent = translations[currentLang].fail;
+                    resultElement.className = 'result-indicator result-fail';
+                    return null;
+                }
+                
+                const position = document.getElementById('body-qr-position').value;
+                const count = position === 'custom' ? 
+                    parseInt(document.getElementById('body-qr-count').value) : 
+                    (position === 'start' ? 8 : 6);
+                
+                isMatch = compareQR(templateValue, scanValue, position, count);
+            }
+            
+            // 更新结果显示
+            if (isMatch) {
+                resultElement.textContent = translations[currentLang].pass;
+                resultElement.className = 'result-indicator result-pass';
+            } else {
+                resultElement.textContent = translations[currentLang].fail;
+                resultElement.className = 'result-indicator result-fail';
+            }
+            
+            return {
+                id: id,
+                comparisonType: comparisonType,
+                templateValue: templateValue,
+                scanValue: scanValue,
+                isMatch: isMatch
+            };
+        }
+        
+        // 卡通箱一维码校验（支持多种校验规则）
+        function validateCarton1D(template, scan, validationType) {
+            // 解析校验类型，如 "7+2" 表示前7位+最后2位
+            const [frontChars, backChars] = validationType.split('+').map(Number);
+            
+            // 检查模板和扫描值的长度是否足够
+            if (template.length < frontChars + backChars || scan.length < frontChars + backChars) {
+                return false;
+            }
+            
+            // 比较前N位
+            const templateFront = template.substring(0, frontChars);
+            const scanFront = scan.substring(0, frontChars);
+            
+            // 比较最后M位
+            const templateBack = template.substring(template.length - backChars);
+            const scanBack = scan.substring(scan.length - backChars);
+            
+            return templateFront === scanFront && templateBack === scanBack;
+        }
+        
+        // 二维码比对
+        function compareQR(template, scan, position, count) {
+            if (!template || !scan) return false;
+            
+            let templatePart, scanPart;
+            
+            if (position === 'start') {
+                // 比较前N个字符
+                templatePart = template.substring(0, Math.min(count, template.length));
+                scanPart = scan.substring(0, Math.min(count, scan.length));
+            } else {
+                // 比较后N个字符
+                templatePart = template.substring(Math.max(0, template.length - count));
+                scanPart = scan.substring(Math.max(0, scan.length - count));
+            }
+            
+            return templatePart === scanPart;
+        }
+        
+        // 初始化操作记录
+        function initHistory() {
+            document.getElementById('refresh-history').addEventListener('click', function() {
+                loadHistory();
+                updateOperatorFilterOptions();
+            });
+            
+            document.getElementById('apply-filter').addEventListener('click', applyFilters);
+            document.getElementById('clear-filter').addEventListener('click', clearFilters);
+            document.getElementById('export-history').addEventListener('click', exportHistory);
+            
+            // 监听筛选输入框变化
+            document.getElementById('filter-order').addEventListener('input', function() {
+                currentFilters.order = this.value;
+                updateFilterTags();
+            });
+            
+            document.getElementById('filter-operator').addEventListener('change', function() {
+                currentFilters.operator = this.value;
+                updateFilterTags();
+            });
+            
+            document.getElementById('filter-start-date').addEventListener('change', function() {
+                currentFilters.startDate = this.value;
+                updateFilterTags();
+            });
+            
+            document.getElementById('filter-end-date').addEventListener('change', function() {
+                currentFilters.endDate = this.value;
+                updateFilterTags();
+            });
+            
+            document.getElementById('filter-result').addEventListener('change', function() {
+                currentFilters.result = this.value;
+                updateFilterTags();
+            });
+        }
+        
+        // 应用筛选
+        function applyFilters() {
+            // 更新当前筛选条件
+            currentFilters = {
+                order: document.getElementById('filter-order').value.trim(),
+                operator: document.getElementById('filter-operator').value,
+                startDate: document.getElementById('filter-start-date').value,
+                endDate: document.getElementById('filter-end-date').value,
+                result: document.getElementById('filter-result').value
+            };
+            
+            // 加载筛选后的记录
+            loadHistory();
+            
+            // 更新筛选标签
+            updateFilterTags();
+            
+            showToast(translations[currentLang].filterApplied, 'success');
+        }
+        
+        // 清除筛选
+        function clearFilters() {
+            // 清除筛选条件
+            currentFilters = {
+                order: '',
+                operator: '',
+                startDate: '',
+                endDate: '',
+                result: ''
+            };
+            
+            // 清空筛选输入框
+            document.getElementById('filter-order').value = '';
+            document.getElementById('filter-operator').value = '';
+            document.getElementById('filter-start-date').value = '';
+            document.getElementById('filter-end-date').value = '';
+            document.getElementById('filter-result').value = '';
+            
+            // 恢复默认日期
+            setupDefaultDates();
+            
+            // 加载全部记录
+            loadHistory();
+            
+            // 更新筛选标签
+            updateFilterTags();
+            
+            showToast(translations[currentLang].filterCleared, 'info');
+        }
+        
+        // 更新筛选标签
+        function updateFilterTags() {
+            const tagsContainer = document.getElementById('filter-tags-container');
+            tagsContainer.innerHTML = '';
+            
+            // 添加订单号筛选标签
+            if (currentFilters.order) {
+                const tag = createFilterTag(
+                    `${currentLang === 'zh' ? '订单号' : 'Số đơn hàng'}: ${currentFilters.order}`,
+                    'order'
+                );
+                tagsContainer.appendChild(tag);
+            }
+            
+            // 添加操作人员筛选标签
+            if (currentFilters.operator) {
+                const tag = createFilterTag(
+                    `${currentLang === 'zh' ? '操作人员' : 'Nhân viên'}: ${currentFilters.operator}`,
+                    'operator'
+                );
+                tagsContainer.appendChild(tag);
+            }
+            
+            // 添加开始日期筛选标签
+            if (currentFilters.startDate) {
+                const tag = createFilterTag(
+                    `${currentLang === 'zh' ? '开始日期' : 'Ngày bắt đầu'}: ${currentFilters.startDate}`,
+                    'startDate'
+                );
+                tagsContainer.appendChild(tag);
+            }
+            
+            // 添加结束日期筛选标签
+            if (currentFilters.endDate) {
+                const tag = createFilterTag(
+                    `${currentLang === 'zh' ? '结束日期' : 'Ngày kết thúc'}: ${currentFilters.endDate}`,
+                    'endDate'
+                );
+                tagsContainer.appendChild(tag);
+            }
+            
+            // 添加结果筛选标签
+            if (currentFilters.result) {
+                const resultText = currentFilters.result === 'pass' ? 
+                    translations[currentLang].passResult : 
+                    translations[currentLang].failResult;
+                const tag = createFilterTag(
+                    `${currentLang === 'zh' ? '比对结果' : 'Kết quả'}: ${resultText}`,
+                    'result'
+                );
+                tagsContainer.appendChild(tag);
+            }
+        }
+        
+        // 创建筛选标签
+        function createFilterTag(text, filterType) {
+            const tag = document.createElement('div');
+            tag.className = 'filter-tag';
+            tag.innerHTML = `
+                ${text}
+                <span class="remove-tag" data-filter-type="${filterType}">×</span>
+            `;
+            
+            // 添加移除标签的点击事件
+            tag.querySelector('.remove-tag').addEventListener('click', function() {
+                const filterType = this.getAttribute('data-filter-type');
+                removeFilter(filterType);
+            });
+            
+            return tag;
+        }
+        
+        // 移除筛选条件
+        function removeFilter(filterType) {
+            switch (filterType) {
+                case 'order':
+                    currentFilters.order = '';
+                    document.getElementById('filter-order').value = '';
+                    break;
+                case 'operator':
+                    currentFilters.operator = '';
+                    document.getElementById('filter-operator').value = '';
+                    break;
+                case 'startDate':
+                    currentFilters.startDate = '';
+                    document.getElementById('filter-start-date').value = '';
+                    break;
+                case 'endDate':
+                    currentFilters.endDate = '';
+                    document.getElementById('filter-end-date').value = '';
+                    break;
+                case 'result':
+                    currentFilters.result = '';
+                    document.getElementById('filter-result').value = '';
+                    break;
+            }
+            
+            // 重新加载记录
+            loadHistory();
+            
+            // 更新筛选标签
+            updateFilterTags();
+        }
+        
+        // 导出历史记录
+        function exportHistory() {
+            let history = JSON.parse(localStorage.getItem('scanComparisonHistory') || '[]');
+            
+            // 应用筛选条件
+            history = applyFiltersToData(history);
+            
+            if (history.length === 0) {
+                showToast(translations[currentLang].exportError, 'error');
+                return;
+            }
+            
+            // 创建CSV内容
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            // 添加标题行
+            const headers = [
+                translations[currentLang].thTime,
+                translations[currentLang].thOrder,
+                translations[currentLang].thOperator,
+                translations[currentLang].thPosition,
+                translations[currentLang].thType,
+                translations[currentLang].thResult,
+                "模板值",
+                "扫描值"
+            ];
+            csvContent += headers.join(",") + "\n";
+            
+            // 添加数据行
+            history.forEach(record => {
+                const row = [
+                    `"${record.time}"`,
+                    `"${record.order || ''}"`,
+                    `"${record.operator}"`,
+                    `"${record.position}"`,
+                    `"${record.comparisonType}"`,
+                    `"${record.result}"`,
+                    `"${record.template}"`,
+                    `"${record.scan}"`
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+            
+            // 创建下载链接
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `扫码比对记录_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            
+            // 触发下载
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast(translations[currentLang].exportSuccess, 'success');
+        }
+        
+        // 自动保存记录
+        function autoSaveRecord(inputId, comparisonResult) {
+            const operatorName = document.getElementById('operator-name').value.trim();
+            const operatorPosition = document.getElementById('operator-position').value;
+            const orderNumber = document.getElementById('order-number').value.trim();
+            
+            if (!operatorName || !operatorPosition || !orderNumber) {
+                showToast(translations[currentLang].saveError, 'error');
+                return;
+            }
+            
+            // 创建历史记录
+            const historyRecord = {
+                id: Date.now(),
+                time: new Date().toLocaleString(),
+                operator: operatorName,
+                position: operatorPosition,
+                order: orderNumber,
+                comparisonType: comparisonResult.comparisonType,
+                template: comparisonResult.templateValue,
+                scan: comparisonResult.scanValue,
+                result: comparisonResult.isMatch ? translations[currentLang].pass : translations[currentLang].fail,
+                status: comparisonResult.isMatch ? 'pass' : 'fail'
+            };
+            
+            // 保存到localStorage
+            let history = JSON.parse(localStorage.getItem('scanComparisonHistory') || '[]');
+            history.unshift(historyRecord);
+            localStorage.setItem('scanComparisonHistory', JSON.stringify(history));
+            
+            // 显示自动保存提示
+            showAutoSaveIndicator();
+            
+            // 刷新历史记录显示
+            loadHistory();
+            
+            // 更新操作人员筛选选项
+            updateOperatorFilterOptions();
+        }
+        
+        // 显示自动保存提示
+        function showAutoSaveIndicator() {
+            const indicator = document.getElementById('auto-save-indicator');
+            indicator.classList.add('show');
+            
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+        
+        // 设置自动保存提示
+        function setupAutoSaveIndicator() {
+            // 初始隐藏
+            const indicator = document.getElementById('auto-save-indicator');
+            indicator.style.display = 'flex';
+            indicator.style.opacity = '0';
+        }
+        
+        // 加载历史记录
+        function loadHistory() {
+            const historyBody = document.getElementById('history-body');
+            let history = JSON.parse(localStorage.getItem('scanComparisonHistory') || '[]');
+            
+            // 应用筛选条件
+            history = applyFiltersToData(history);
+            
+            if (history.length === 0) {
+                historyBody.innerHTML = `<tr><td colspan="7" class="no-records">${translations[currentLang].noRecords}</td></tr>`;
+                return;
+            }
+            
+            let html = '';
+            history.forEach(record => {
+                html += `
+                    <tr>
+                        <td>${record.time}</td>
+                        <td>${record.order}</td>
+                        <td>${record.operator}</td>
+                        <td>${record.position}</td>
+                        <td>${record.comparisonType}</td>
+                        <td class="status-${record.status}">${record.result}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="showRecordDetails(${record.id})" style="padding:5px 10px;font-size:13px;">
+                                <i class="fas fa-info-circle"></i>
+                                ${currentLang === 'zh' ? '详情' : 'Chi tiết'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            historyBody.innerHTML = html;
+        }
+        
+        // 应用筛选条件到数据
+        function applyFiltersToData(data) {
+            return data.filter(record => {
+                // 订单号筛选
+                if (currentFilters.order && !record.order.includes(currentFilters.order)) {
+                    return false;
+                }
+                
+                // 操作人员筛选
+                if (currentFilters.operator && record.operator !== currentFilters.operator) {
+                    return false;
+                }
+                
+                // 时间筛选
+                if (currentFilters.startDate || currentFilters.endDate) {
+                    const recordDate = new Date(record.time);
+                    const recordDateStr = recordDate.toISOString().split('T')[0];
+                    
+                    if (currentFilters.startDate && recordDateStr < currentFilters.startDate) {
+                        return false;
+                    }
+                    
+                    if (currentFilters.endDate && recordDateStr > currentFilters.endDate) {
+                        return false;
+                    }
+                }
+                
+                // 结果筛选
+                if (currentFilters.result) {
+                    const expectedStatus = currentFilters.result === 'pass' ? 'pass' : 'fail';
+                    if (record.status !== expectedStatus) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            });
+        }
+        
+        // 显示记录详情
+        function showRecordDetails(recordId) {
+            const history = JSON.parse(localStorage.getItem('scanComparisonHistory') || '[]');
+            const record = history.find(r => r.id === recordId);
+            
+            if (!record) return;
+            
+            let details = currentLang === 'zh' ? 
+                `操作时间: ${record.time}\n订单号: ${record.order}\n操作人员: ${record.operator} (${record.position})\n比对类型: ${record.comparisonType}\n比对结果: ${record.result}\n模板值: ${record.template}\n扫描值: ${record.scan}` :
+                `Thời gian: ${record.time}\nSố đơn hàng: ${record.order}\nNhân viên: ${record.operator} (${record.position})\nLoại so sánh: ${record.comparisonType}\nKết quả: ${record.result}\nGiá trị mẫu: ${record.template}\nGiá trị quét: ${record.scan}`;
+            
+            alert(details);
+        }
+        
+        // 显示Toast消息
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 设置演示用扫描功能
+        function setupDemoScanning() {
+            // 为演示目的，允许在扫描输入框按F2模拟扫描
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'F2') {
+                    const activeElement = document.activeElement;
+                    if (activeElement.classList.contains('scan-input')) {
+                        // 生成模拟的扫描数据
+                        let simulatedData = '';
+                        const id = activeElement.id;
+                        
+                        if (id.includes('carton-1d')) {
+                            simulatedData = 'ABC1234567890123456789'; // 21位示例
+                        } else if (id.includes('carton-qr')) {
+                            simulatedData = 'QRCODE2023001XYZ789';
+                        } else if (id.includes('colorbox-1d')) {
+                            simulatedData = 'COLORBOX2023ABC123';
+                        } else if (id.includes('colorbox-qr')) {
+                            simulatedData = 'COLORQR2023001XYZ456';
+                        } else if (id.includes('body-qr')) {
+                            simulatedData = 'BODYQR2023001XYZ123';
+                        }
+                        
+                        activeElement.value = simulatedData;
+                        
+                        // 触发input事件
+                        const event = new Event('input', { bubbles: true });
+                        activeElement.dispatchEvent(event);
+                        
+                        showToast(currentLang === 'zh' ? '模拟扫描完成' : 'Quét mô phỏng hoàn tất', 'info');
+                    }
+                }
+            });
+            
+            // 显示提示
+            setTimeout(() => {
+                showToast(currentLang === 'zh' ? '提示：按F2可以模拟扫描枪输入' : 'Mẹo: Nhấn F2 để mô phỏng đầu vào máy quét', 'info');
+            }, 2000);
+        }
+        
+        // 设置键盘快捷键
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+R 刷新记录
+                if (e.ctrlKey && e.key === 'r') {
+                    e.preventDefault();
+                    document.getElementById('refresh-history').click();
+                }
+                
+                // Ctrl+F 应用筛选
+                if (e.ctrlKey && e.key === 'f') {
+                    e.preventDefault();
+                    document.getElementById('apply-filter').click();
+                }
+                
+                // Ctrl+E 清除筛选
+                if (e.ctrlKey && e.key === 'e') {
+                    e.preventDefault();
+                    document.getElementById('clear-filter').click();
+                }
+                
+                // Ctrl+1 跳转到第一个扫描字段
+                if (e.ctrlKey && e.key === '1') {
+                    e.preventDefault();
+                    document.getElementById('carton-1d-scan').focus();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
